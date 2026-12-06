@@ -1,0 +1,1267 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>My Diet & Coach - Dieta Mediterranea</title>
+  
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Diet & Coach">
+  
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+    body {
+      background-color: #f4f6f8;
+      color: #333;
+      padding-bottom: 85px;
+    }
+    header {
+      background: linear-gradient(135deg, #1e5631, #2e7d32);
+      color: white;
+      padding: 16px 15px;
+      text-align: center;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.15);
+    }
+    header h1 {
+      font-size: 1.2rem;
+      font-weight: 700;
+    }
+    header p {
+      font-size: 0.78rem;
+      opacity: 0.9;
+      margin-top: 3px;
+    }
+    .container {
+      max-width: 800px;
+      margin: 14px auto;
+      padding: 0 12px;
+    }
+    .card {
+      background: #ffffff;
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 14px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+      border: 1px solid #eef2f5;
+    }
+    .card-title {
+      font-size: 1.08rem;
+      font-weight: 700;
+      color: #1e5631;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .stat-box {
+      background: #f8faf9;
+      border: 1px solid #dce8e0;
+      border-radius: 10px;
+      padding: 12px;
+      text-align: center;
+    }
+    .stat-label {
+      font-size: 0.75rem;
+      color: #666;
+      text-transform: uppercase;
+      font-weight: 600;
+    }
+    .stat-value {
+      font-size: 1.25rem;
+      font-weight: 800;
+      color: #1e5631;
+      margin: 4px 0;
+    }
+    .stat-sub {
+      font-size: 0.78rem;
+      color: #2e7d32;
+      font-weight: 600;
+    }
+    .progress-bar-wrap {
+      background: #e0e0e0;
+      border-radius: 20px;
+      height: 12px;
+      overflow: hidden;
+      margin: 8px 0 4px 0;
+    }
+    .progress-bar-fill {
+      background: linear-gradient(90deg, #2e7d32, #4caf50);
+      height: 100%;
+      width: 42%;
+      border-radius: 20px;
+    }
+    .rule-banner {
+      background-color: #e8f5e9;
+      border-left: 4px solid #2e7d32;
+      padding: 10px 12px;
+      border-radius: 6px;
+      font-size: 0.85rem;
+      line-height: 1.5;
+      color: #1b5e20;
+    }
+    .day-selector {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 8px;
+      margin-bottom: 12px;
+      -webkit-overflow-scrolling: touch;
+    }
+    .day-pill, .shop-day-pill {
+      flex: 0 0 auto;
+      padding: 8px 14px;
+      border-radius: 20px;
+      border: 1px solid #c8e6c9;
+      background: #f1f8e9;
+      color: #1e5631;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .day-pill.active, .shop-day-pill.active {
+      background: #2e7d32;
+      color: white;
+      border-color: #2e7d32;
+    }
+    .day-panel, .shop-day-panel {
+      display: none;
+    }
+    .day-panel.active, .shop-day-panel.active {
+      display: block;
+    }
+    .meal-box {
+      background: #fafbfc;
+      border: 1px solid #e1e8ed;
+      border-radius: 10px;
+      padding: 11px 12px;
+      margin-bottom: 9px;
+    }
+    .meal-header {
+      font-weight: 700;
+      color: #2e7d32;
+      font-size: 0.88rem;
+      margin-bottom: 3px;
+    }
+    .meal-desc {
+      font-size: 0.9rem;
+      line-height: 1.4;
+      color: #333;
+    }
+    /* Sezioni Lista Spesa */
+    .shop-meal-group {
+      background: #fafbfc;
+      border: 1px solid #e1e8ed;
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-bottom: 10px;
+    }
+    .shop-meal-title {
+      font-weight: 700;
+      color: #1e5631;
+      font-size: 0.92rem;
+      margin-bottom: 6px;
+      padding-bottom: 4px;
+      border-bottom: 1px solid #dce8e0;
+    }
+    .shop-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 7px 2px;
+      border-bottom: 1px solid #f0f0f0;
+      font-size: 0.89rem;
+      cursor: pointer;
+    }
+    .shop-item:last-child {
+      border-bottom: none;
+    }
+    .shop-item input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      accent-color: #2e7d32;
+      flex-shrink: 0;
+    }
+    .shop-item.checked span {
+      text-decoration: line-through;
+      color: #888;
+    }
+    /* Box Grafici Chiari */
+    .chart-card {
+      background: #fafbfc;
+      border: 1px solid #e1e8ed;
+      border-radius: 12px;
+      padding: 12px;
+      margin-top: 16px;
+    }
+    .chart-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+    .chart-title {
+      font-weight: 700;
+      font-size: 0.95rem;
+      color: #1e5631;
+    }
+    .chart-badge {
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 3px 8px;
+      border-radius: 12px;
+      background: #e8f5e9;
+      color: #2e7d32;
+    }
+    .chart-badge.orange {
+      background: #fff3e0;
+      color: #e65100;
+    }
+    .chart-wrapper {
+      position: relative;
+      height: 190px;
+      width: 100%;
+    }
+    .sub-group {
+      background: #fafbfc;
+      border: 1px solid #e1e8ed;
+      border-radius: 10px;
+      padding: 12px;
+      margin-bottom: 12px;
+    }
+    .sub-group h4 {
+      color: #1e5631;
+      font-size: 0.95rem;
+      margin-bottom: 6px;
+      border-bottom: 1px solid #dce8e0;
+      padding-bottom: 4px;
+    }
+    .sub-group ul {
+      padding-left: 18px;
+      font-size: 0.87rem;
+      line-height: 1.55;
+      color: #333;
+    }
+    .sub-group li {
+      margin-bottom: 4px;
+    }
+    .btn {
+      background-color: #2e7d32;
+      color: white;
+      border: none;
+      padding: 10px 16px;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      width: 100%;
+      margin-top: 8px;
+    }
+    .btn-secondary {
+      background-color: #607d8b;
+    }
+    .btn-danger {
+      background-color: #d32f2f;
+      padding: 4px 8px;
+      font-size: 0.75rem;
+      width: auto;
+    }
+    .form-group {
+      margin-bottom: 12px;
+    }
+    .form-group label {
+      display: block;
+      font-size: 0.82rem;
+      font-weight: 600;
+      margin-bottom: 4px;
+      color: #444;
+    }
+    .form-group input {
+      width: 100%;
+      padding: 9px;
+      border: 1px solid #ccc;
+      border-radius: 8px;
+      font-size: 0.92rem;
+    }
+    .data-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 10px;
+      font-size: 0.85rem;
+    }
+    .data-table th, .data-table td {
+      border: 1px solid #e0e0e0;
+      padding: 8px;
+      text-align: center;
+    }
+    .data-table th {
+      background-color: #e8f5e9;
+      color: #1b5e20;
+      font-weight: 600;
+    }
+    .chat-box {
+      height: 250px;
+      overflow-y: auto;
+      border: 1px solid #e0e0e0;
+      border-radius: 8px;
+      padding: 10px;
+      background: #fafafa;
+      margin-bottom: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .chat-msg {
+      max-width: 82%;
+      padding: 8px 12px;
+      border-radius: 12px;
+      font-size: 0.88rem;
+      line-height: 1.4;
+    }
+    .chat-msg.user {
+      align-self: flex-end;
+      background-color: #2e7d32;
+      color: white;
+    }
+    .chat-msg.bot {
+      align-self: flex-start;
+      background-color: #e0e0e0;
+      color: #222;
+    }
+    .nav-bar {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: #ffffff;
+      display: flex;
+      justify-content: space-around;
+      border-top: 1px solid #dddddd;
+      box-shadow: 0 -2px 10px rgba(0,0,0,0.05);
+      z-index: 1000;
+      padding-bottom: env(safe-area-inset-bottom);
+    }
+    .nav-item {
+      flex: 1;
+      text-align: center;
+      padding: 8px 0;
+      font-size: 0.68rem;
+      color: #666;
+      background: none;
+      border: none;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+    }
+    .nav-item.active {
+      color: #2e7d32;
+      font-weight: 700;
+    }
+    .nav-icon {
+      font-size: 1.15rem;
+    }
+    .tab-content {
+      display: none;
+    }
+    .tab-content.active {
+      display: block;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>My Diet & AI Coach</h1>
+    <p>Uomo, 42 anni, 175 cm | Dieta Mediterranea (~1.600 kcal)</p>
+  </header>
+
+  <div class="container">
+
+    <!-- TAB 1: HOME (DATI INIZIALI E RISULTATI) -->
+    <div id="tab-home" class="tab-content active">
+      <div class="card">
+        <div class="card-title">
+          <span>🏠</span> Stato Percorso & Risultati
+        </div>
+
+        <div class="stats-grid">
+          <div class="stat-box">
+            <div class="stat-label">Peso Iniziale</div>
+            <div class="stat-value">114.5 kg</div>
+            <div class="stat-sub">Girovita: 133 cm</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">Peso Attuale</div>
+            <div class="stat-value" id="home-current-weight">110.5 kg</div>
+            <div class="stat-sub" id="home-current-waist">Girovita: 126 cm</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">Risultato Ottenuto</div>
+            <div class="stat-value" id="home-lost-weight">-4.0 kg</div>
+            <div class="stat-sub" id="home-lost-waist">-7.0 cm girovita</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">Prossimo Traguardo</div>
+            <div class="stat-value">105.0 kg</div>
+            <div class="stat-sub">Finale: 80.0 kg</div>
+          </div>
+        </div>
+
+        <div style="font-size: 0.82rem; color: #444; font-weight: 600;">
+          Avanzamento verso Obiettivo 1 (105 kg):
+        </div>
+        <div class="progress-bar-wrap">
+          <div class="progress-bar-fill" id="home-progress-bar"></div>
+        </div>
+        <div style="font-size: 0.78rem; color: #666; text-align: right;" id="home-progress-text">
+          4.0 kg persi su 9.5 kg per il 1° traguardo
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          <span>⚠️</span> Regole Fisse Giornaliere
+        </div>
+        <div class="rule-banner">
+          • <strong>Olio EVO:</strong> Max 20g al giorno (circa 2 cucchiai totali).<br>
+          • <strong>Colazione:</strong> Caffè (s/z - senza zucchero) sempre concesso.<br>
+          • <strong>Idratazione:</strong> Almeno 2 Litri d'acqua al giorno.<br>
+          • <strong>Organizzazione:</strong> Pranzi pratici e pesce a cena.
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 2: DIETA (SOTTO-MENU GIORNI DELLA SETTIMANA) -->
+    <div id="tab-dieta" class="tab-content">
+      <div class="card">
+        <div class="card-title">
+          <span>🥗</span> Piano Settimanale
+        </div>
+
+        <div class="day-selector">
+          <button class="day-pill active" onclick="switchDay('lun', this)">Lunedì</button>
+          <button class="day-pill" onclick="switchDay('mar', this)">Martedì</button>
+          <button class="day-pill" onclick="switchDay('mer', this)">Mercoledì</button>
+          <button class="day-pill" onclick="switchDay('gio', this)">Giovedì</button>
+          <button class="day-pill" onclick="switchDay('ven', this)">Venerdì</button>
+          <button class="day-pill" onclick="switchDay('sab', this)">Sabato</button>
+          <button class="day-pill" onclick="switchDay('dom', this)">Domenica</button>
+        </div>
+
+        <div id="day-lun" class="day-panel active">
+          <div class="meal-box"><div class="meal-header">☕ Colazione</div><div class="meal-desc">Caffè (s/z), 150g yogurt greco 0%, 3 fette biscottate integrali, 1 frutto fresco.</div></div>
+          <div class="meal-box"><div class="meal-header">🥜 Spuntino</div><div class="meal-desc">15g mandorle.</div></div>
+          <div class="meal-box"><div class="meal-header">🍽️ Pranzo</div><div class="meal-desc">70g pasta integrale fredda/tiepida con 150g ceci, pomodorini e basilico; insalata verde.</div></div>
+          <div class="meal-box"><div class="meal-header">🍎 Merenda</div><div class="meal-desc">1 mela.</div></div>
+          <div class="meal-box"><div class="meal-header">🍽️ Cena</div><div class="meal-desc">150g petto di pollo alla piastra, 200g zucchine grigliate, 50g pane integrale.</div></div>
+        </div>
+
+        <div id="day-mar" class="day-panel">
+          <div class="meal-box"><div class="meal-header">☕ Colazione</div><div class="meal-desc">Caffè (s/z), 200ml latte parzialmente scremato, 30g fiocchi d'avena.</div></div>
+          <div class="meal-box"><div class="meal-header">🍊 Spuntino</div><div class="meal-desc">1 frutto di stagione.</div></div>
+          <div class="meal-box"><div class="meal-header">🍽️ Pranzo</div><div class="meal-desc">Insalatona con 150g fagioli cannellini o borlotti, 100g fiocchi di latte magri, pomodori, lattuga e 50g pane integrale.</div></div>
+          <div class="meal-box"><div class="meal-header">🥄 Merenda</div><div class="meal-desc">1 yogurt magro.</div></div>
+          <div class="meal-box"><div class="meal-header">🐟 Cena</div><div class="meal-desc">150g filetto di platessa o nasello in padella con limone e prezzemolo, 200g patate lesse (al posto del pane), insalata mista.</div></div>
+        </div>
+
+        <div id="day-mer" class="day-panel">
+          <div class="meal-box"><div class="meal-header">☕ Colazione</div><div class="meal-desc">Caffè (s/z), 150g ricotta magra su 3 gallette di riso o mais.</div></div>
+          <div class="meal-box"><div class="meal-header">🥜 Spuntino</div><div class="meal-desc">15g noci.</div></div>
+          <div class="meal-box"><div class="meal-header">🍽️ Pranzo</div><div class="meal-desc">70g riso basmati o integrale con 120g petto di pollo a straccetti e 100g piselli.</div></div>
+          <div class="meal-box"><div class="meal-header">🍐 Merenda</div><div class="meal-desc">1 pera.</div></div>
+          <div class="meal-box"><div class="meal-header">🍳 Cena</div><div class="meal-desc">2 uova strapazzate (o all'occhio di bue senza grassi) con 200g spinaci o bietole, 50g pane integrale.</div></div>
+        </div>
+
+        <div id="day-gio" class="day-panel">
+          <div class="meal-box"><div class="meal-header">☕ Colazione</div><div class="meal-desc">Caffè (s/z), 200ml latte scremato, 3 fette biscottate integrali con velo di marmellata senza zuccheri.</div></div>
+          <div class="meal-box"><div class="meal-header">🍎 Spuntino</div><div class="meal-desc">1 frutto fresco.</div></div>
+          <div class="meal-box"><div class="meal-header">🍽️ Pranzo</div><div class="meal-desc">180g lenticchie (già cotte e ben sciacquate) condite in insalata con carote a julienne, sedano, pomodorini e 50g pane integrale.</div></div>
+          <div class="meal-box"><div class="meal-header">🥜 Merenda</div><div class="meal-desc">15g mandorle.</div></div>
+          <div class="meal-box"><div class="meal-header">🐟 Cena</div><div class="meal-desc">150g filetto di orata o salmone al forno/friggitrice ad aria, 200g broccoli al vapore.</div></div>
+        </div>
+
+        <div id="day-ven" class="day-panel">
+          <div class="meal-box"><div class="meal-header">☕ Colazione</div><div class="meal-desc">Caffè (s/z), 150g yogurt greco 0%, 1 banana piccola.</div></div>
+          <div class="meal-box"><div class="meal-header">🍊 Spuntino</div><div class="meal-desc">1 frutto di stagione.</div></div>
+          <div class="meal-box"><div class="meal-header">🍽️ Pranzo</div><div class="meal-desc">Panino integrale (70g) con 100g fesa di tacchino arrosto (o bresaola), rucola e pomodori; finocchi crudi a parte.</div></div>
+          <div class="meal-box"><div class="meal-header">🥄 Merenda</div><div class="meal-desc">1 yogurt magro.</div></div>
+          <div class="meal-box"><div class="meal-header">🥩 Cena</div><div class="meal-desc">150g fettina di vitello o manzo magro ai ferri, 200g melanzane grigliate, 50g pane integrale.</div></div>
+        </div>
+
+        <div id="day-sab" class="day-panel">
+          <div class="meal-box"><div class="meal-header">☕ Colazione</div><div class="meal-desc">Caffè (s/z), 200ml latte scremato, 30g cereali integrali semplici.</div></div>
+          <div class="meal-box"><div class="meal-header">🥜 Spuntino</div><div class="meal-desc">15g noci.</div></div>
+          <div class="meal-box"><div class="meal-header">🍽️ Pranzo</div><div class="meal-desc">70g farro o orzo freddo/tiepido con 120g hamburger di tacchino tagliato a bocconcini e verdure miste a piacere.</div></div>
+          <div class="meal-box"><div class="meal-header">🍊 Merenda</div><div class="meal-desc">1 spremuta d'arancia.</div></div>
+          <div class="meal-box"><div class="meal-header">🐟 Cena</div><div class="meal-desc">150g sgombro al naturale (o filetti di alici) con pomodorini e rucola, 60g pane integrale.</div></div>
+        </div>
+
+        <div id="day-dom" class="day-panel">
+          <div class="meal-box"><div class="meal-header">☕ Colazione</div><div class="meal-desc">Caffè (s/z), 150g yogurt greco 0%, 3 fette biscottate integrali.</div></div>
+          <div class="meal-box"><div class="meal-header">🍎 Spuntino</div><div class="meal-desc">1 frutto fresco.</div></div>
+          <div class="meal-box"><div class="meal-header">🍽️ Pranzo</div><div class="meal-desc">100g gnocchi di patate al pomodoro semplice e basilico, 10g parmigiano, abbondante insalata mista.</div></div>
+          <div class="meal-box"><div class="meal-header">🥜 Merenda</div><div class="meal-desc">15g mandorle.</div></div>
+          <div class="meal-box"><div class="meal-header">🍽️ Cena</div><div class="meal-desc">150g bresaola con scaglie di grana (10g), rucola, pomodori e 50g pane integrale.</div></div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- TAB 3: LISTA SPESA DIVISA PER GIORNI E PER PASTI -->
+    <div id="tab-spesa" class="tab-content">
+      <div class="card">
+        <div class="card-title">
+          <span>🛒</span> Lista Spesa per Giorno & Pasto
+        </div>
+        <p style="font-size: 0.85rem; color: #666; margin-bottom: 10px;">Seleziona il giorno e spunta gli ingredienti divisi per pasto (salvataggio automatico).</p>
+
+        <div class="day-selector">
+          <button class="shop-day-pill active" onclick="switchShopDay('lun', this)">Lunedì</button>
+          <button class="shop-day-pill" onclick="switchShopDay('mar', this)">Martedì</button>
+          <button class="shop-day-pill" onclick="switchShopDay('mer', this)">Mercoledì</button>
+          <button class="shop-day-pill" onclick="switchShopDay('gio', this)">Giovedì</button>
+          <button class="shop-day-pill" onclick="switchShopDay('ven', this)">Venerdì</button>
+          <button class="shop-day-pill" onclick="switchShopDay('sab', this)">Sabato</button>
+          <button class="shop-day-pill" onclick="switchShopDay('dom', this)">Domenica</button>
+        </div>
+
+        <div id="shopping-days-container"></div>
+
+        <div style="display: flex; gap: 8px; margin-top: 14px;">
+          <button class="btn btn-secondary" onclick="resetCurrentShopDay()">🔄 Azzera Giorno</button>
+          <button class="btn btn-secondary" onclick="resetAllShoppingList()">🗑️ Azzera Tutto</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 4: SOSTITUZIONI COMPLETE -->
+    <div id="tab-sostituzioni" class="tab-content">
+      <div class="card">
+        <div class="card-title">
+          <span>🔄</span> Guida Completa alle Sostituzioni
+        </div>
+        <p style="font-size: 0.84rem; color: #666; margin-bottom: 12px;">Puoi scambiare liberamente gli alimenti all'interno dello stesso gruppo mantenendo le grammature equivalenti.</p>
+
+        <div class="sub-group">
+          <h4>🌾 Carboidrati & Cereali (Pranzo / Cena)</h4>
+          <ul>
+            <li><strong>70g Pasta integrale</strong> = 70g Riso (basmati, integrale, venere) = 70g Farro o Orzo perlato = 70g Couscous integrale = 70g Quinoa o Grano saraceno</li>
+            <li><strong>70g Pasta integrale</strong> = 90g Pane integrale o di segale = 220g Patate lesse o al forno = 110g Gnocchi di patate</li>
+            <li><strong>50g Pane integrale (cena)</strong> = 35g Gallette di riso/mais = 35g Crostini integrali = 130g Patate</li>
+          </ul>
+        </div>
+
+        <div class="sub-group">
+          <h4>🫘 Legumi (Equivalenti tra loro)</h4>
+          <ul>
+            <li><strong>150g Ceci cotti (in barattolo ben sciacquati)</strong> = 150g Fagioli (cannellini, borlotti, neri, rossi) = 150g Lenticchie cotte = 180g Piselli = 150g Fave</li>
+            <li><strong>Se pesati secchi (crudi):</strong> 150g legumi cotti corrispondono a circa <strong>55–60g di legumi secchi</strong></li>
+            <li><strong>Scambio Legumi / Proteine:</strong> 150g legumi cotti possono sostituire 100g di carne/pesce oppure 2 uova (riducendo il pane di 20g)</li>
+          </ul>
+        </div>
+
+        <div class="sub-group">
+          <h4>🥩 Carne & Affettati Magri</h4>
+          <ul>
+            <li><strong>150g Petto di pollo</strong> = 150g Petto di tacchino = 150g Hamburger magro di pollo/tacchino = 150g Coniglio magro</li>
+            <li><strong>150g Carne bianca</strong> = 140g Fettina di vitello magro = 140g Filetto o tagliata di manzo magro = 140g Arista di maiale sgrassata</li>
+            <li><strong>120g Carne magra</strong> = 100g Bresaola = 100g Fesa di tacchino arrosto = 100g Prosciutto crudo sgrassato = 110g Prosciutto cotto magro</li>
+          </ul>
+        </div>
+
+        <div class="sub-group">
+          <h4>🐟 Pesce & Frutti di Mare</h4>
+          <ul>
+            <li><strong>150g Merluzzo / Nasello / Platessa / Sogliola</strong> = 160g Orata / Spigola / Branzino = 150g Pesce spada = 150g Tonno fresco</li>
+            <li><strong>150g Pesce bianco</strong> = 130g Salmone fresco = 140g Sgombro fresco = 180g Polpo, calamari o seppie</li>
+            <li><strong>Pesce conservato (per pranzi veloci):</strong> 150g pesce fresco = 110g Tonno al naturale sgocciolato = 110g Sgombro al naturale = 100g Salmone affumicato</li>
+          </ul>
+        </div>
+
+        <div class="sub-group">
+          <h4>🥚 Uova & Latticini Magri</h4>
+          <ul>
+            <li><strong>130g Carne o 150g Pesce</strong> = 2 Uova intere (oppure 1 uovo intero + 120ml albumi)</li>
+            <li><strong>130g Carne o 150g Pesce</strong> = 150g Fiocchi di latte magri = 140g Ricotta vaccina magra = 100g Mozzarella light = 80g Primo sale o Crescenza light</li>
+          </ul>
+        </div>
+
+        <div class="sub-group">
+          <h4>☕ Colazione & Spuntini</h4>
+          <ul>
+            <li><strong>150g Yogurt greco 0%</strong> = 200ml Latte parzialmente scremato = 200ml Bevanda di soia senza zuccheri = 150g Skyr bianco = 125g Yogurt bianco magro</li>
+            <li><strong>3 Fette biscottate integrali (circa 25-30g)</strong> = 30g Fiocchi d'avena = 30g Cereali integrali = 3 Gallette di riso/farro = 40g Pane integrale tostato</li>
+            <li><strong>15g Mandorle</strong> = 15g Noci = 15g Nocciole = 15g Anacardi = 15g Pistacchi non salati = 10g Cioccolato fondente >85%</li>
+            <li><strong>1 Frutto medio (mela, pera, arancia, pesca)</strong> = 2 Kiwi = 2 Mandarini = 1 Banana piccola (100g) = 200g Fragole, melone o anguria</li>
+          </ul>
+        </div>
+
+        <div class="sub-group">
+          <h4>⚡ Pasti Rapidi Salva-Pranzo (Quick-Fix)</h4>
+          <ul>
+            <li><strong>1. Insalatona Legumi & Fiocchi:</strong> 150g fagioli o ceci in barattolo sciacquati + 100g fiocchi di latte + pomodori + 1 cucchiaio olio EVO + 50g pane integrale.</li>
+            <li><strong>2. Panino Proteico:</strong> 70g pane integrale + 100g fesa di tacchino o bresaola + rucola e pomodori + 1 cucchiaino olio EVO.</li>
+            <li><strong>3. Piatto Unico Tonno & Legumi:</strong> 100g tonno al naturale + 120g ceci o cannellini + insalata mista + 40g pane integrale.</li>
+            <li><strong>4. Caprese Leggera:</strong> 120g mozzarella light (o 140g ricotta) + pomodori + origano + 1 cucchiaio olio EVO + 60g pane integrale.</li>
+            <li><strong>5. Omelette Rapida (Cena):</strong> 2 uova sbattute con spinaci o zucchine + 50g pane integrale.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 5: PROGRESSI (DUE GRAFICI SEPARATI CHIARI + STORICO) -->
+    <div id="tab-tracker" class="tab-content">
+      <div class="card">
+        <div class="card-title">
+          <span>📈</span> Registro Peso e Girovita
+        </div>
+
+        <form id="tracker-form" onsubmit="addEntry(event)">
+          <div style="display: flex; gap: 8px;">
+            <div class="form-group" style="flex:1.2;">
+              <label for="input-date">Data</label>
+              <input type="date" id="input-date" required>
+            </div>
+            <div class="form-group" style="flex:1;">
+              <label for="input-weight">Peso (kg)</label>
+              <input type="number" step="0.1" id="input-weight" placeholder="110.5" required>
+            </div>
+            <div class="form-group" style="flex:1;">
+              <label for="input-waist">Girovita (cm)</label>
+              <input type="number" step="0.5" id="input-waist" placeholder="126" required>
+            </div>
+          </div>
+          <button type="submit" class="btn">➕ Salva Registrazione</button>
+        </form>
+
+        <!-- GRAFICO 1: SOLO PESO -->
+        <div class="chart-card">
+          <div class="chart-header">
+            <span class="chart-title">⚖️ Andamento Peso (kg)</span>
+            <span class="chart-badge">Obiettivo 1: 105 kg</span>
+          </div>
+          <div class="chart-wrapper">
+            <canvas id="weightChart"></canvas>
+          </div>
+        </div>
+
+        <!-- GRAFICO 2: SOLO GIROVITA -->
+        <div class="chart-card">
+          <div class="chart-header">
+            <span class="chart-title">📏 Andamento Girovita (cm)</span>
+            <span class="chart-badge orange">Partenza: 133 cm</span>
+          </div>
+          <div class="chart-wrapper">
+            <canvas id="waistChart"></canvas>
+          </div>
+        </div>
+
+        <h4 style="margin-top: 20px; color: #1e5631;">Storico Misurazioni</h4>
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Data</th>
+              <th>Peso (kg)</th>
+              <th>Girovita (cm)</th>
+              <th>Azione</th>
+            </tr>
+          </thead>
+          <tbody id="tracker-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- TAB 6: AI COACH -->
+    <div id="tab-coach" class="tab-content">
+      <div class="card">
+        <div class="card-title">
+          <span>🤖</span> AI Coach Nutrizionale
+        </div>
+        <p style="font-size: 0.85rem; color: #666; margin-bottom: 10px;">
+          Fai una domanda al tuo Coach virtuale.
+        </p>
+
+        <div class="chat-box" id="chat-box">
+          <div class="chat-msg bot">
+            Ciao! Ottimo lavoro per essere sceso da 114.5 kg a 110.5 kg (-7 cm di girovita)! Il prossimo traguardo è 105 kg. Come posso aiutarti oggi?
+          </div>
+        </div>
+
+        <div style="display:flex; gap:8px;">
+          <input type="text" id="chat-input" placeholder="Scrivi un messaggio..." style="flex:1; padding:10px; border:1px solid #ccc; border-radius:8px; font-size:0.9rem;">
+          <button onclick="sendChatMessage()" class="btn" style="width:auto; margin-top:0;">Invia</button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- BARRA DI NAVIGAZIONE INFERIORE -->
+  <nav class="nav-bar">
+    <button class="nav-item active" onclick="switchTab('tab-home', this)">
+      <span class="nav-icon">🏠</span>
+      <span>Home</span>
+    </button>
+    <button class="nav-item" onclick="switchTab('tab-dieta', this)">
+      <span class="nav-icon">🥗</span>
+      <span>Dieta</span>
+    </button>
+    <button class="nav-item" onclick="switchTab('tab-spesa', this)">
+      <span class="nav-icon">🛒</span>
+      <span>Spesa</span>
+    </button>
+    <button class="nav-item" onclick="switchTab('tab-sostituzioni', this)">
+      <span class="nav-icon">🔄</span>
+      <span>Sostituz.</span>
+    </button>
+    <button class="nav-item" onclick="switchTab('tab-tracker', this)">
+      <span class="nav-icon">📈</span>
+      <span>Progressi</span>
+    </button>
+    <button class="nav-item" onclick="switchTab('tab-coach', this)">
+      <span class="nav-icon">🤖</span>
+      <span>Coach</span>
+    </button>
+  </nav>
+
+  <script>
+    function switchTab(tabId, btn) {
+      document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+      document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
+      document.getElementById(tabId).classList.add('active');
+      if (btn) btn.classList.add('active');
+      if (tabId === 'tab-tracker') renderCharts();
+    }
+
+    function switchDay(dayCode, btn) {
+      document.querySelectorAll('.day-panel').forEach(el => el.classList.remove('active'));
+      document.querySelectorAll('.day-pill').forEach(el => el.classList.remove('active'));
+      document.getElementById('day-' + dayCode).classList.add('active');
+      if (btn) btn.classList.add('active');
+    }
+
+    let currentShopDay = 'lun';
+
+    function switchShopDay(dayCode, btn) {
+      currentShopDay = dayCode;
+      document.querySelectorAll('.shop-day-panel').forEach(el => el.classList.remove('active'));
+      document.querySelectorAll('.shop-day-pill').forEach(el => el.classList.remove('active'));
+      const panel = document.getElementById('shop-day-' + dayCode);
+      if (panel) panel.classList.add('active');
+      if (btn) btn.classList.add('active');
+    }
+
+    // --- LISTA SPESA DIVISA PER GIORNI E PER PASTO ---
+    const DAILY_SHOPPING_DATA = {
+      lun: {
+        colazione: [
+          "Caffè (s/z)",
+          "Yogurt greco 0% (150g)",
+          "Fette biscottate integrali (3 fette / ~30g)",
+          "Frutto fresco (1 colazione) + 1 Mela (merenda)",
+          "Mandorle (15g spuntino)"
+        ],
+        pranzo: [
+          "Pasta integrale (70g)",
+          "Ceci cotti (150g)",
+          "Pomodorini, basilico e insalata verde",
+          "Olio EVO (10g / 1 cucchiaio)"
+        ],
+        cena: [
+          "Petto di pollo (150g)",
+          "Zucchine (200g)",
+          "Pane integrale (50g)",
+          "Olio EVO (10g / 1 cucchiaio)"
+        ]
+      },
+      mar: {
+        colazione: [
+          "Caffè (s/z)",
+          "Latte parzialmente scremato (200ml)",
+          "Fiocchi d'avena (30g)",
+          "Frutto di stagione (1 spuntino)",
+          "Yogurt magro (1 vasetto / 125g merenda)"
+        ],
+        pranzo: [
+          "Fagioli cannellini o borlotti cotti (150g)",
+          "Fiocchi di latte magri (100g)",
+          "Pomodori, lattuga e insalata mista",
+          "Pane integrale (50g)",
+          "Olio EVO (10g / 1 cucchiaio)"
+        ],
+        cena: [
+          "Filetto di platessa o nasello (150g)",
+          "Patate (200g)",
+          "Limone, prezzemolo e insalata mista",
+          "Olio EVO (10g / 1 cucchiaio)"
+        ]
+      },
+      mer: {
+        colazione: [
+          "Caffè (s/z)",
+          "Ricotta magra (150g)",
+          "Gallette di riso o mais (3 gallette / ~25g)",
+          "Noci sgusciate (15g spuntino)",
+          "Pera (1 merenda)"
+        ],
+        pranzo: [
+          "Riso basmati o integrale (70g)",
+          "Petto di pollo (120g)",
+          "Piselli (100g)",
+          "Olio EVO (10g / 1 cucchiaio)"
+        ],
+        cena: [
+          "Uova fresche (2)",
+          "Spinaci o bietole (200g)",
+          "Pane integrale (50g)",
+          "Olio EVO (10g / 1 cucchiaio)"
+        ]
+      },
+      gio: {
+        colazione: [
+          "Caffè (s/z)",
+          "Latte scremato (200ml)",
+          "Fette biscottate integrali (3 fette) + marmellata s/z",
+          "Frutto fresco (1 spuntino)",
+          "Mandorle (15g merenda)"
+        ],
+        pranzo: [
+          "Lenticchie cotte (180g)",
+          "Carote, sedano e pomodorini",
+          "Pane integrale (50g)",
+          "Olio EVO (10g / 1 cucchiaio)"
+        ],
+        cena: [
+          "Filetto di orata o salmone (150g)",
+          "Broccoli (200g)",
+          "Olio EVO (10g / 1 cucchiaio)"
+        ]
+      },
+      ven: {
+        colazione: [
+          "Caffè (s/z)",
+          "Yogurt greco 0% (150g)",
+          "Banana piccola (1 colazione) + 1 Frutto stagione (spuntino)",
+          "Yogurt magro (1 vasetto / 125g merenda)"
+        ],
+        pranzo: [
+          "Pane integrale (70g)",
+          "Fesa di tacchino arrosto o bresaola (100g)",
+          "Rucola, pomodori e finocchi crudi",
+          "Olio EVO (10g / 1 cucchiaio)"
+        ],
+        cena: [
+          "Fettina di vitello o manzo magro (150g)",
+          "Melanzane (200g)",
+          "Pane integrale (50g)",
+          "Olio EVO (10g / 1 cucchiaio)"
+        ]
+      },
+      sab: {
+        colazione: [
+          "Caffè (s/z)",
+          "Latte scremato (200ml)",
+          "Cereali integrali semplici (30g)",
+          "Noci sgusciate (15g spuntino)",
+          "Arance per spremuta (2 merenda)"
+        ],
+        pranzo: [
+          "Farro o orzo perlato (70g)",
+          "Hamburger di tacchino (120g)",
+          "Verdure miste a piacere",
+          "Olio EVO (10g / 1 cucchiaio)"
+        ],
+        cena: [
+          "Sgombro al naturale o filetti di alici (150g)",
+          "Pomodorini e rucola",
+          "Pane integrale (60g)",
+          "Olio EVO (10g / 1 cucchiaio)"
+        ]
+      },
+      dom: {
+        colazione: [
+          "Caffè (s/z)",
+          "Yogurt greco 0% (150g)",
+          "Fette biscottate integrali (3 fette)",
+          "Frutto fresco (1 spuntino)",
+          "Mandorle (15g merenda)"
+        ],
+        pranzo: [
+          "Gnocchi di patate (100g)",
+          "Passata di pomodoro, basilico e insalata mista",
+          "Parmigiano Reggiano (10g)",
+          "Olio EVO (10g / 1 cucchiaio)"
+        ],
+        cena: [
+          "Bresaola (150g)",
+          "Scaglie di Grana (10g)",
+          "Rucola e pomodori",
+          "Pane integrale (50g)",
+          "Olio EVO (10g / 1 cucchiaio)"
+        ]
+      }
+    };
+
+    const SHOP_STORAGE_KEY = 'diet_daily_meal_shopping_v1';
+
+    function getCheckedItems() {
+      const saved = localStorage.getItem(SHOP_STORAGE_KEY);
+      return saved ? JSON.parse(saved) : {};
+    }
+
+    function toggleShopItem(id) {
+      const checked = getCheckedItems();
+      checked[id] = !checked[id];
+      localStorage.setItem(SHOP_STORAGE_KEY, JSON.stringify(checked));
+      renderShoppingList();
+    }
+
+    function resetCurrentShopDay() {
+      if (confirm("Vuoi deselezionare gli alimenti di questo giorno?")) {
+        const checked = getCheckedItems();
+        Object.keys(checked).forEach(key => {
+          if (key.startsWith(currentShopDay + '_')) {
+            delete checked[key];
+          }
+        });
+        localStorage.setItem(SHOP_STORAGE_KEY, JSON.stringify(checked));
+        renderShoppingList();
+      }
+    }
+
+    function resetAllShoppingList() {
+      if (confirm("Vuoi deselezionare tutti gli alimenti dell'intera settimana?")) {
+        localStorage.removeItem(SHOP_STORAGE_KEY);
+        renderShoppingList();
+      }
+    }
+
+    function renderShoppingList() {
+      const container = document.getElementById('shopping-days-container');
+      const checked = getCheckedItems();
+      container.innerHTML = '';
+
+      const mealSections = [
+        { key: 'colazione', title: '☕ Colazione & Spuntini' },
+        { key: 'pranzo', title: '🍽️ Pranzo' },
+        { key: 'cena', title: '🌙 Cena' }
+      ];
+
+      Object.keys(DAILY_SHOPPING_DATA).forEach(dayCode => {
+        const panel = document.createElement('div');
+        panel.id = 'shop-day-' + dayCode;
+        panel.className = 'shop-day-panel' + (dayCode === currentShopDay ? ' active' : '');
+
+        const dayObj = DAILY_SHOPPING_DATA[dayCode];
+
+        mealSections.forEach(sec => {
+          const groupBox = document.createElement('div');
+          groupBox.className = 'shop-meal-group';
+
+          const titleDiv = document.createElement('div');
+          titleDiv.className = 'shop-meal-title';
+          titleDiv.textContent = sec.title;
+          groupBox.appendChild(titleDiv);
+
+          dayObj[sec.key].forEach((itemText, idx) => {
+            const id = `${dayCode}_${sec.key}_${idx}`;
+            const isChecked = !!checked[id];
+
+            const label = document.createElement('label');
+            label.className = 'shop-item' + (isChecked ? ' checked' : '');
+            label.innerHTML = `
+              <input type="checkbox" ${isChecked ? 'checked' : ''} onchange="toggleShopItem('${id}')">
+              <span>${itemText}</span>
+            `;
+            groupBox.appendChild(label);
+          });
+
+          panel.appendChild(groupBox);
+        });
+
+        container.appendChild(panel);
+      });
+    }
+
+    // --- GESTIONE TRACKER PESO E GIROVITA ---
+    const STORAGE_KEY = 'diet_tracker_data_v2';
+    const START_WEIGHT = 114.5;
+    const START_WAIST = 133;
+    const GOAL_1_WEIGHT = 105.0;
+
+    function getTrackerData() {
+      const data = localStorage.getItem(STORAGE_KEY);
+      if (data) return JSON.parse(data);
+      const initial = [
+        { date: '2026-11-01', weight: 114.5, waist: 133 },
+        { date: new Date().toISOString().split('T')[0], weight: 110.5, waist: 126 }
+      ];
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(initial));
+      return initial;
+    }
+
+    function saveTrackerData(data) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+      renderTrackerTable();
+      renderCharts();
+      updateHomeSummary();
+    }
+
+    function updateHomeSummary() {
+      const data = getTrackerData();
+      if (!data.length) return;
+      const latest = data[data.length - 1];
+      const lostW = (START_WEIGHT - latest.weight).toFixed(1);
+      const lostWaist = (START_WAIST - latest.waist).toFixed(1);
+
+      document.getElementById('home-current-weight').textContent = latest.weight + ' kg';
+      document.getElementById('home-current-waist').textContent = 'Girovita: ' + latest.waist + ' cm';
+      document.getElementById('home-lost-weight').textContent = (lostW >= 0 ? '-' : '+') + Math.abs(lostW) + ' kg';
+      document.getElementById('home-lost-waist').textContent = (lostWaist >= 0 ? '-' : '+') + Math.abs(lostWaist) + ' cm girovita';
+
+      const totalToGoal1 = START_WEIGHT - GOAL_1_WEIGHT;
+      const pct = Math.max(0, Math.min(100, Math.round((lostW / totalToGoal1) * 100)));
+      document.getElementById('home-progress-bar').style.width = pct + '%';
+      document.getElementById('home-progress-text').textContent = lostW + ' kg persi su ' + totalToGoal1 + ' kg per il 1° traguardo (' + pct + '%)';
+    }
+
+    function addEntry(e) {
+      e.preventDefault();
+      const dateVal = document.getElementById('input-date').value;
+      const weightVal = parseFloat(document.getElementById('input-weight').value);
+      const waistVal = parseFloat(document.getElementById('input-waist').value);
+
+      if (!dateVal || isNaN(weightVal) || isNaN(waistVal)) return;
+
+      const currentData = getTrackerData();
+      currentData.push({ date: dateVal, weight: weightVal, waist: waistVal });
+      currentData.sort((a, b) => new Date(a.date) - new Date(b.date));
+
+      saveTrackerData(currentData);
+      document.getElementById('input-weight').value = '';
+      document.getElementById('input-waist').value = '';
+    }
+
+    function deleteEntry(index) {
+      if (confirm('Eliminare questa misurazione?')) {
+        const currentData = getTrackerData();
+        currentData.splice(index, 1);
+        saveTrackerData(currentData);
+      }
+    }
+
+    function renderTrackerTable() {
+      const data = getTrackerData();
+      const tbody = document.getElementById('tracker-tbody');
+      tbody.innerHTML = '';
+
+      data.forEach((item, index) => {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td>${item.date}</td>
+          <td><strong>${item.weight} kg</strong></td>
+          <td><strong>${item.waist} cm</strong></td>
+          <td><button class="btn btn-danger" onclick="deleteEntry(${index})">Elimina</button></td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    // --- DUE GRAFICI SEPARATI ECHIARI ---
+    let weightChartInstance = null;
+    let waistChartInstance = null;
+
+    function formatShortDate(dateStr) {
+      const parts = dateStr.split('-');
+      if (parts.length === 3) return `${parts[2]}/${parts[1]}`;
+      return dateStr;
+    }
+
+    function renderCharts() {
+      const data = getTrackerData();
+      const labels = data.map(d => formatShortDate(d.date));
+      const weights = data.map(d => d.weight);
+      const waists = data.map(d => d.waist);
+      const goalLine = data.map(() => GOAL_1_WEIGHT);
+
+      // 1. Grafico Peso
+      const ctxW = document.getElementById('weightChart').getContext('2d');
+      if (weightChartInstance) weightChartInstance.destroy();
+
+      weightChartInstance = new Chart(ctxW, {
+        type: 'line',
+        data: {
+          labels: labels,
+          datasets: [
+            {
+              label: 'Peso attuale (kg)',
+              data: weights,
+              borderColor: '#2e7d32',
+              backgroundColor: 'rgba(46, 125, 50, 0.15)',
+              borderWidth: 3,
+              pointRadius: 5,
+              pointBackgroundColor: '#1e5631',
+              tension: 0.25,
+              fill: true
+            },
+            {
+              label: 'Obiettivo 1 (105 kg)',
+              data: goalLine,
+              borderColor: '#d32f2f',
+              borderWidth: 2,
+              borderDash: [6, 6],
+              pointRadius: 0,
+              fill: false
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: {
+              display: true,
+              position: 'bottom',
+              labels: { boxWidth: 14, font: { size: 11 } }
+            }
+          },
+          scales: {
+            y: {
+              suggestedMin: 103,
+              suggestedMax: 116,
+              ticks: {
+                callback: function(value) { return value + ' kg'; },
+                font: { size: 11 }
+              }
+            },
+            x: {
+              ticks: { font: { size: 11 } }
+            }
+          }
+        }
+      });
+
+      // 2. Grafico Girovita
+      const ctxWaist = document.getElementById('waistChart').getContext('2d');
+      if (waistChartInstance) waistChartInstance.destroy();
+
+      waistChartInstance = new Chart(ctxWaist, {
+        type: 'line',
+        data: {
+          labels: labels,
+          datasets: [
+            {
+              label: 'Girovita (cm)',
+              data: waists,
+              borderColor: '#e65100',
+              backgroundColor: 'rgba(230, 81, 0, 0.15)',
+              borderWidth: 3,
+              pointRadius: 5,
+              pointBackgroundColor: '#bf360c',
+              tension: 0.25,
+              fill: true
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: {
+              display: true,
+              position: 'bottom',
+              labels: { boxWidth: 14, font: { size: 11 } }
+            }
+          },
+          scales: {
+            y: {
+              suggestedMin: 120,
+              suggestedMax: 135,
+              ticks: {
+                callback: function(value) { return value + ' cm'; },
+                font: { size: 11 }
+              }
+            },
+            x: {
+              ticks: { font: { size: 11 } }
+            }
+          }
+        }
+      });
+    }
+
+    function sendChatMessage() {
+      const input = document.getElementById('chat-input');
+      const msgText = input.value.trim();
+      if (!msgText) return;
+
+      const chatBox = document.getElementById('chat-box');
+      const userDiv = document.createElement('div');
+      userDiv.className = 'chat-msg user';
+      userDiv.textContent = msgText;
+      chatBox.appendChild(userDiv);
+
+      input.value = '';
+      chatBox.scrollTop = chatBox.scrollHeight;
+
+      setTimeout(() => {
+        const botDiv = document.createElement('div');
+        botDiv.className = 'chat-msg bot';
+        const lower = msgText.toLowerCase();
+        let reply = "Mantieni la costanza (~1.600 kcal/giorno): rispetta i 20g d'olio EVO e bevi almeno 2L d'acqua.";
+
+        if (lower.includes('fuori') || lower.includes('ristorante') || lower.includes('pizza')) {
+          reply = "Se mangi fuori, scegli carne o pesce alla griglia con verdure e chiedi l'olio a parte!";
+        } else if (lower.includes('fame') || lower.includes('spuntino')) {
+          reply = "Se hai fame fuori pasto, punta su verdure sgranocchiabili (finocchi, sedano) o 15g di mandorle con acqua.";
+        } else if (lower.includes('legumi')) {
+          reply = "I legumi in barattolo di vetro sono perfetti: sciacquali bene sotto l'acqua per togliere il sale in eccesso.";
+        } else if (lower.includes('olio')) {
+          reply = "Ricorda: il limite è di 20g di Olio EVO al giorno (2 cucchiai da tavola).";
+        }
+
+        botDiv.textContent = reply;
+        chatBox.appendChild(botDiv);
+        chatBox.scrollTop = chatBox.scrollHeight;
+      }, 500);
+    }
+
+    window.onload = function() {
+      document.getElementById('input-date').value = new Date().toISOString().split('T')[0];
+      
+      const daysMap = ['dom', 'lun', 'mar', 'mer', 'gio', 'ven', 'sab'];
+      const todayCode = daysMap[new Date().getDay()];
+      currentShopDay = todayCode;
+
+      renderShoppingList();
+      renderTrackerTable();
+      renderCharts();
+      updateHomeSummary();
+
+      const todayBtn = document.querySelector(`.day-pill[onclick*="${todayCode}"]`);
+      if (todayBtn) switchDay(todayCode, todayBtn);
+
+      const todayShopBtn = document.querySelector(`.shop-day-pill[onclick*="${todayCode}"]`);
+      if (todayShopBtn) switchShopDay(todayCode, todayShopBtn);
+    };
+  </script>
+</body>
+</html>
